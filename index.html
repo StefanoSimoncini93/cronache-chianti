@@ -805,7 +805,9 @@ const qEnd=q=>q.end||q.g;
 const QB=Object.fromEntries(QD.map(q=>[q.id,q]));
 function objText(q){const st=S.q[q.id];if(!st)return'';const o=q.o;if(o.talk)return'Parla con '+NB[o.talk].n;if(o.tame)return'Doma: '+MT[o.tame].n+' '+st.p+'/1';let s=o.item?`${o.item}: ${st.p}/${o.k}`:`${MT[o.kill].n}: ${st.p}/${o.k}`;if(o.boss)s+=` · ${MT[o.boss].n}: ${st.b?1:0}/1`;return s}
 function trkQ(){const a=QD.filter(q=>S.q[q.id]);if(!a.length)return null;return a.find(q=>q.id===S.trk)||a[0]}
-function qGoal(q){if(!q)return null;const o=q.o;if(qComplete(q)&&!o.talk||o.talk){const n=NB[o.talk&&!qComplete(q)?o.talk:qEnd(q)]||NB[qEnd(q)];return{x:n.x,y:n.y,l:(o.talk?'Parla con ':'Torna da ')+n.n,npc:1}}return{x:q.tg[0],y:q.tg[1],l:q.n}}
+function qGoal(q){if(!q)return null;const o=q.o;if(qComplete(q)&&!o.talk||o.talk){const n=NB[o.talk&&!qComplete(q)?o.talk:qEnd(q)]||NB[qEnd(q)];return{x:n.x,y:n.y,l:(o.talk?'Parla con ':'Torna da ')+n.n,npc:1}}for(const L of LOOT)if(L.qi&&L.qi.includes(q.id))return{x:L.x,y:L.y,l:'Raccogli: '+o.item};
+  const bt=o.boss&&!(S.q[q.id]||{}).b?o.boss:o.item&&o.from&&MT[o.from]&&MT[o.from].boss?o.from:null;if(bt){let b=null,bd=60;for(const m of M){if(m.type!==bt||!m.alive)continue;const d=dist(m.x,m.y,q.tg[0],q.tg[1]);if(d<bd){bd=d;b=m}}if(b)return{x:b.x,y:b.y,l:MT[bt].n}}
+  return{x:q.tg[0],y:q.tg[1],l:q.n}}
 function guideGoal(){const q=trkQ();const G=qGoal(q);if(!G)return null;if(inDun()){let best=null,bd=1e9;for(const P of PORT)if(P.up){const d=Math.hypot(P.x-S.x,P.y-S.y);if(d<bd){bd=d;best=P}}if(best){if(Math.hypot(best.tx-G.x,best.ty-G.y)<6&&!G.npc)return{x:S.x,y:S.y,l:G.l,here:1,q};return{x:best.x,y:best.y,l:'Uscita → '+G.l,q}}}if(G.x>=OW)return null;return Object.assign(G,{q})}
 function drawGuide(){if(!started||modal)return;const G=guideGoal();if(!G||G.here)return;const[a,b]=scr(G.x,G.y),d=Math.hypot(G.x-S.x,G.y-S.y);const pu=.5+.5*Math.sin(T*4);
   if(a>30&&b>60&&a<VW-30&&b<VH-30){if(d<2.5)return;ctx.strokeStyle=`rgba(255,210,58,${.5+pu*.4})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(a,b+4,TS*(.9+pu*.25),TS*(.45+pu*.12),0,0,7);ctx.stroke();const yy=b-TS*1.3-pu*8;ctx.fillStyle='#ffd23a';ctx.strokeStyle='#3a2208';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,yy+16);ctx.lineTo(a-11,yy);ctx.lineTo(a-4,yy);ctx.lineTo(a-4,yy-12);ctx.lineTo(a+4,yy-12);ctx.lineTo(a+4,yy);ctx.lineTo(a+11,yy);ctx.closePath();ctx.fill();ctx.stroke();return}
@@ -1222,7 +1224,7 @@ function hud(){tutTick();const mh=maxHp(),mm=maxMp();U_('php','width',pc(S.hp/mh
 let last=0,saveT=0,started=0,mmT=0,pickCls='paladino';
 let fq=0,fn=0;let errN=0,errT=0;function reportErr(e){errN++;const m=(e&&e.message||String(e)).slice(0,120),st=(e&&e.stack||'').split('\n').slice(1,3).join(' ').replace(/https?:[^ )]*\//g,'').slice(0,160);try{localStorage.setItem(KEY+'-err',JSON.stringify({m,st,t:Date.now()}))}catch(_){}if(performance.now()-errT>8000){errT=performance.now();try{toast('Errore nel gioco (continua)<small>'+esc(m)+'</small>')}catch(_){}}}
 addEventListener('error',e=>reportErr(e.error||e.message));
-let lastWall=performance.now(),lastUpd=performance.now(),wdN=0;const VER='v9';
+let lastWall=performance.now(),lastUpd=performance.now(),wdN=0;const VER='v10';
 setInterval(()=>{if(!started||document.hidden){lastWall=performance.now();return}if(performance.now()-lastWall>2500||(!modal&&performance.now()-lastUpd>3000)){try{localStorage.setItem(KEY+'-wd',JSON.stringify({t:Date.now(),raf:performance.now()-lastWall|0,upd:performance.now()-lastUpd|0,dead:!!S.dead,x:S.x,y:S.y}))}catch(e){}try{save();sessionStorage.setItem('cronache-resume',String(CUR));localStorage.setItem('cronache-gfx','safe')}catch(e){}location.reload()}},1000);
 document.addEventListener('visibilitychange',()=>{lastWall=performance.now()});
 cv.addEventListener('contextlost',()=>{try{save();sessionStorage.setItem('cronache-resume',String(CUR));localStorage.setItem('cronache-gfx','safe')}catch(e){}});cv.addEventListener('contextrestored',()=>location.reload());
