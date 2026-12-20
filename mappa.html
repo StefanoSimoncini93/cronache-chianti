@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronache del Chianti · Mappa reale</title>
+<style>
+body{margin:0;background:#1a140c;color:#f3e2b0;font:17px/1.45 system-ui,sans-serif;padding:20px;max-width:560px;margin:auto}
+h1{font-family:Georgia,serif;color:#e8c050;font-size:24px}
+button{font:700 18px system-ui;background:#d9b25a;color:#2a1a08;border:0;border-radius:14px;padding:16px 20px;width:100%;margin:10px 0}
+button:disabled{opacity:.5}
+#log{background:#000;color:#b8e0a0;border-radius:10px;padding:10px;font:13px/1.4 monospace;white-space:pre-wrap;min-height:120px}
+canvas{width:100%;image-rendering:pixelated;border-radius:10px;margin-top:10px;background:#3a5a2a}
+small{color:#a89870}
+</style></head><body>
+<h1>Mappa reale per il gioco</h1>
+<p>Premi il pulsante: la pagina scarica i dati di OpenStreetMap della zona del gioco (da Montespertoli a Monteriggioni), li riduce e crea il file <b>mappa-chianti.json</b>. Poi allegalo nella chat con Claude.</p>
+<button id="go">Scarica e prepara la mappa</button>
+<button id="dl" disabled>Salva mappa-chianti.json</button>
+<div id="log">Pronto.</div>
+<canvas id="cv" width="360" height="360"></canvas>
+<p><small>Dati mappa © OpenStreetMap contributors (ODbL). Può volerci qualche minuto: tieni lo schermo acceso.</small></p>
+<script>
+const BB='43.37,10.98,43.69,11.41';
+const SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const Q={
+ base:`[out:json][timeout:240][bbox:${BB}];(way[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified)$"];way[waterway~"^(river|stream)$"];node[place~"^(town|village|hamlet|isolated_dwelling)$"];node[historic~"^(castle|ruins|archaeological_site)$"][name];way[historic~"^(castle|ruins)$"][name];node[amenity=place_of_worship][name];);out geom qt;`,
+ land:`[out:json][timeout:240][bbox:${BB}];(way[landuse~"^(forest|vineyard|orchard|residential)$"];way[natural~"^(wood|water)$"];relation[landuse~"^(forest|vineyard|orchard)$"][type=multipolygon];relation[natural=wood][type=multipolygon];);out geom qt;`
+};
+const log=t=>{const l=document.getElementById('log');l.textContent+='\n'+t;l.scrollTop=1e9};
+const TX=lon=>51+(lon-11.041)*861, TY=lat=>30+(43.657-lat)*1161;
+const r1=v=>Math.round(v*10)/10;
+async function fetchQ(q,label){for(const s of SERVERS){try{log(`${label}: provo ${new URL(s).host}…`);const r=await fetch(s,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok){log(`  risposta ${r.status}, provo un altro server`);continue}const j=await r.json();log(`  ok: ${j.elements.length} elementi`);return j}catch(e){log('  errore: '+e.message)}}throw new Error('Nessun server ha risposto. Riprova tra qualche minuto.')}
+function simplify(pts,tol){if(pts.length<3)return pts;const d2=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=a[0]+t*dx-p[0],y=a[1]+t*dy-p[1];return x*x+y*y};const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];while(st.length){const[a,b]=st.pop();let m=-1,md=tol*tol;for(let i=a+1;i<b;i++){const d=d2(pts[i],pts[a],pts[b]);if(d>md){md=d;m=i}}if(m>0){keep[m]=1;st.push([a,m],[m,b])}}return pts.filter((_,i)=>keep[i])}
+const inMap=pts=>pts.some(([x,y])=>x>-5&&y>-5&&x<365&&y<365);
+let OUT=null;
+document.getElementById('go').onclick=async()=>{const b=document.getElementById('go');b.disabled=true;document.getElementById('log').textContent='Inizio…';
+ try{
+  const A=await fetchQ(Q.base,'Strade, fiumi, paesi');
+  const roads=[],water=[],places=[],poi=[];
+  const RC={motorway:5,trunk:5,primary:4,secondary:3,tertiary:2,unclassified:1};
+  for(const e of A.elements){const t=e.tags||{};
+   if(e.type==='node'){const x=r1(TX(e.lon)),y=r1(TY(e.lat));if(x<0||y<0||x>360||y>360||!t.name)continue;if(t.place)places.push([t.name,x,y,t.place[0]]);else poi.push([t.name,x,y,t.historic||'chiesa'])}
+   else if(e.type==='way'&&e.geometry){let pts=e.geometry.map(g=>[TX(g.lon),TY(g.lat)]);if(!inMap(pts))continue;
+    if(t.highway){pts=simplify(pts,.5).map(p=>[r1(p[0]),r1(p[1])]);roads.push([RC[t.highway]||1,t.ref||t.name||'',pts])}
+    else if(t.waterway){pts=simplify(pts,.5).map(p=>[r1(p[0]),r1(p[1])]);water.push([t.waterway==='river'?2:1,t.name||'',pts])}
+    else if(t.historic&&t.name){const c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);poi.push([t.name,r1(c[0]),r1(c[1]),t.historic])}}}
+  log(`Strade ${roads.length}, corsi d’acqua ${water.length}, località ${places.length}, monumenti ${poi.length}`);
+  const B2=await fetchQ(Q.land,'Boschi, vigne, oliveti');
+  log('Disegno i terreni…');
+  const cv=document.getElementById('cv'),g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,360,360);
+  const COL={forest:'#00ff00',vineyard:'#ff0000',orchard:'#0000ff',residential:'#ffff00',water:'#00ffff'};
+  const kind=t=>t.landuse==='forest'||t.natural==='wood'?'forest':t.landuse==='vineyard'?'vineyard':t.landuse==='orchard'?'orchard':t.landuse==='residential'?'residential':t.natural==='water'?'water':null;
+  const order=['residential','orchard','vineyard','forest','water'];
+  const items=[];for(const e of B2.elements){const k=kind(e.tags||{});if(!k)continue;let rings=[];if(e.type==='way'&&e.geometry)rings=[e.geometry];else if(e.type==='relation'&&e.members)rings=e.members.filter(m=>m.geometry).map(m=>m.geometry);if(rings.length)items.push([k,rings])}
+  items.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+  for(const[k,rings]of items){g.fillStyle=COL[k];g.beginPath();for(const r of rings){r.forEach((p,i)=>{const x=TX(p.lon),y=TY(p.lat);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.fill('evenodd')}
+  const id=g.getImageData(0,0,360,360).data,codes=[[0,0,0,0],[1,0,255,0],[2,255,0,0],[3,0,0,255],[4,255,255,0],[5,0,255,255]];let s='';
+  for(let i=0;i<360*360;i++){const r=id[i*4],gg=id[i*4+1],bb=id[i*4+2];let best=0,bd=1e9;for(const[c,R,G,Bc]of codes){const d=(r-R)**2+(gg-G)**2+(bb-Bc)**2;if(d<bd){bd=d;best=c}}s+=best}
+  let rle='';for(let i=0;i<s.length;){let j=i;while(j<s.length&&s[j]===s[i]&&j-i<999)j++;rle+=s[i]+(j-i)+',';i=j}
+  OUT={v:1,src:'© OpenStreetMap contributors (ODbL)',date:new Date().toISOString().slice(0,10),roads,water,places,poi,land:rle};
+  // anteprima
+  g.globalAlpha=.9;for(const[c,,pts]of water){g.strokeStyle='#3af';g.lineWidth=c>1?2:1;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
+  for(const[c,,pts]of roads){g.strokeStyle='#fff';g.lineWidth=c>3?1.6:c>1?1:.5;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
+  g.fillStyle='#fff';g.font='7px sans-serif';for(const[n,x,y,t]of places)if(t==='t'||t==='v')g.fillText(n,x+2,y);
+  const kb=Math.round(JSON.stringify(OUT).length/1024);log(`Fatto! File di ${kb} KB. Premi “Salva”.`);document.getElementById('dl').disabled=false;
+ }catch(e){log('ERRORE: '+e.message);b.disabled=false}};
+document.getElementById('dl').onclick=()=>{const blob=new Blob([JSON.stringify(OUT)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mappa-chianti.json';document.body.appendChild(a);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);log('Salvato in Download: ora allegalo nella chat con Claude.')};
+</script></body></html>
