@@ -18,3 +18,5 @@ Modo 2 - Sul telefono, come un'app (consigliato), con GitHub Pages:
 Note:
   - I salvataggi restano nel browser di quel dispositivo.
   - Il gioco con un amico (pulsante Gruppo) funziona solo dentro Claude.
+
+Dati della mappa: © OpenStreetMap contributors, licenza ODbL (openstreetmap.org/copyright).
