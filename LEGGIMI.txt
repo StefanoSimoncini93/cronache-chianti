@@ -1,0 +1,20 @@
+CRONACHE DEL CHIANTI - versione da usare senza Claude
+
+Modo 1 - Su PC (subito):
+  Estrai lo zip e apri index.html con Chrome, Edge o Firefox.
+
+Modo 2 - Sul telefono, come un'app (consigliato), con GitHub Pages:
+  1. Su github.com crea un nuovo repository pubblico, per esempio "cronache-chianti".
+  2. "Add file" > "Upload files": carica TUTTI i file dello zip
+     (index.html, manifest.json, sw.js, icon-192.png, icon-512.png).
+  3. Settings > Pages > Source: "Deploy from a branch", branch "main", cartella "/ (root)" > Save.
+  4. Dopo 1-2 minuti il gioco e' su:  https://TUO-NOME-UTENTE.github.io/cronache-chianti/
+  5. Aprilo dal telefono:
+     - iPhone (Safari): Condividi > "Aggiungi alla schermata Home"
+     - Android (Chrome): menu > "Installa app" / "Aggiungi a schermata Home"
+  Si apre a schermo intero, gira in orizzontale e funziona anche senza internet
+  dopo la prima apertura.
+
+Note:
+  - I salvataggi restano nel browser di quel dispositivo.
+  - Il gioco con un amico (pulsante Gruppo) funziona solo dentro Claude.
