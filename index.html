@@ -179,7 +179,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="intro"><div>
   <h1>Cronache del Chianti</h1>
   <div id="slots"></div>
-  <div id="newc"><p>Diciotto borghi tra la Pesa e l’Elsa. Lupi, briganti, non-morti, giganti e un drago. Scegli la classe del nuovo personaggio.</p>
+  <div id="newc"><p>Il Chianti vero, da San Casciano a Monteriggioni: tredici borghi, trecento frazioni, missioni, sotterranei, giganti e un drago. Scegli la classe del nuovo personaggio.</p>
   <div class="cls" id="clsPick"></div>
   <button id="back">Indietro</button><button id="go">Crea personaggio</button></div>
   <small>Joystick a sinistra · tocca un nemico per selezionarlo · abilità a destra · PC: WASD, 1-4, R cavalcatura, F parla, M mappa, I zaino</small>
@@ -350,7 +350,8 @@ const FZ=[],FTPL=[];
  for(let i=0;i<3600;i++){const x=rnd()*OW|0,y=rnd()*H|0;if((at(x,y)===G||at(x,y)===FI)&&!OCC[y*W+x])set(x,y,RK)}
  // sotterranei delle frazioni: 6 schemi riusati
  for(let k=0;k<6;k++){const d=dungeon('fz'+k,'Sotterranei',OW+3,OW0+3+k*119,114,114,['t','c','g'][k%3]);d.tpl=k;FTPL.push(d);const r=d.rooms[0];PORT.push({x:r.cx+.5,y:r.cy-.5,tx:0,ty:0,n:'Uscita',up:1,dyn:1})}
- FZ.forEach((f,i)=>{f.i=i;f.lv=lvAt(f.x,f.y);f.q=f.v||h2(i,77)<.5;f.d=f.v||!f.q;
+ {const ord=FZ.map((f,i)=>[i,Math.hypot(f.x-START[0],f.y-START[1])]).sort((a,b)=>a[1]-b[1]);ord.forEach(([i],r)=>{FZ[i].lv=clamp(1+Math.floor(r/ord.length*15),1,15)})}
+ FZ.forEach((f,i)=>{f.i=i;f.q=f.v||h2(i,77)<.5;f.d=f.v||!f.q;
   if(f.d){const k=i%6,mine=k%3===1;let ok=null;for(let t=0;t<24&&!ok;t++){const a=t/24*6.283+h2(i,3),r=6+(t%3)*2,x=Math.round(f.x+Math.cos(a)*r),y=Math.round(f.y+Math.sin(a)*r);if(mine?free(x-1,y-1,x+2,y+2):free(x,y,x+4,y+4))ok=[x,y]}
    if(!ok){f.d=false;f.q=true;return}const[x,y]=ok,d=FTPL[k],r=d.rooms[0];
    if(mine){DEC.push({k:'mine',x,y});occ({x:x-1,y:y-1,w:4,h:2});PORT.push({x:x+1,y:y+2,tx:r.cx+.5,ty:r.cy+1.5,n:'Grotta di '+f.n,fd:i,tpl:k})}
@@ -501,7 +502,7 @@ for(const f of FZ)if(f.q){const ty=mobFor(f.lv,f.i),coll=h2(f.i,5)<.4,k=coll?4:5
   f.ax=ax;f.ay=ay;f.mt=ty;const dir=DIRN(ax-f.x,ay-f.y),pl=QPL[ty]||MT[ty].n;
   QD.push({id:'fq'+f.i,g:'fz'+f.i,lv:f.lv,n:coll?QITEM[ty]+' a '+f.n:'I '+pl+' di '+f.n,
    t:coll?`I ${pl} ${dir} di ${f.n} ci tormentano da settimane. Portami ${k} pezzi di “${QITEM[ty]}”: così capiranno che qui c’è chi li caccia.`:`Da quando i ${pl} si sono insediati ${dir} di ${f.n}, nessuno osa più uscire di casa. Abbattine ${k}.`,
-   o:coll?{item:QITEM[ty],from:ty,k,ch:.55}:{kill:ty,k},xp:100+f.lv*f.lv*12,gold:4+f.lv*3,rw:f.lv>=10?{item:2}:f.lv>=4?{item:1}:{pot:2},
+   o:coll?{item:QITEM[ty],from:ty,k,ch:.7}:{kill:ty,k},xp:100+f.lv*f.lv*12,gold:4+f.lv*3,rw:f.lv>=10?{item:2}:f.lv>=4?{item:1}:{pot:2},
    done:`Grazie! ${f.n} non dimenticherà il tuo nome.`,tg:[Math.round(ax),Math.round(ay)],fz:f.i})}
 
 // ===================== MOSTRI =====================
@@ -510,12 +511,12 @@ const MT={
  lupoAlfa:{n:'Lupo Alfa',hp:80,dmg:6,sp:2.9,r:.55,dr:'quad',c:'#e0e4e8',d:'#8a8f96',sc:1.4,tame:'lupo',elite:1},
  cinghiale:{n:'Cinghiale gigante',hp:40,dmg:5,sp:2.4,r:.45,dr:'quad',c:'#6b4b33',d:'#3e2a1c',tusk:1,sc:1.15},
  cinghialeG:{n:'Cinghiale da guerra',hp:100,dmg:7,sp:2.5,r:.6,dr:'quad',c:'#4a3020',d:'#2a1a10',tusk:1,sc:1.55,tame:'cinghiale',elite:1},
- bandito:{n:'Bandito della Cassia',hp:44,dmg:6,sp:2.5,r:.35,dr:'hum',c:'#7a2a2a',hat:'hood',hc:'#4a1a1a',wep:'sword'},
+ bandito:{n:'Bandito di strada',hp:44,dmg:6,sp:2.5,r:.35,dr:'hum',c:'#7a2a2a',hat:'hood',hc:'#4a1a1a',wep:'sword'},
  capo:{n:'Ser Ghino, capo dei banditi',hp:200,dmg:8,sp:2.6,r:.45,dr:'hum',c:'#2a2a2a',hat:'hood',hc:'#7a1a1a',wep:'axe',boss:1,sc:1.35},
  goblin:{n:'Goblin predone',hp:38,dmg:6,sp:2.8,r:.32,dr:'hum',c:'#6a5a2a',sk:'#6e9a3a',wep:'sword',sc:.8,ear:1},
  sciamano:{n:'Grizzak lo sciamano',hp:190,dmg:8,sp:2.4,r:.4,dr:'hum',c:'#4a2a6a',sk:'#6e9a3a',wep:'staff',boss:1,ear:1,aoe:{r:2,t:1.4,cd:6,dmg:.22,at:'p',col:'140,90,255',n:'Fulmine'}},
- scheletro:{n:'Scheletro della pieve',hp:48,dmg:7,sp:2.3,r:.35,dr:'hum',c:'#d8d2c0',sk:'#e8e2d0',bone:1,wep:'sword'},
- brigante:{n:'Brigante della Valdelsa',hp:50,dmg:7,sp:2.5,r:.36,dr:'hum',c:'#4a3a2a',hat:'#2a2a2a',wep:'axe'},
+ scheletro:{n:'Scheletro',hp:48,dmg:7,sp:2.3,r:.35,dr:'hum',c:'#d8d2c0',sk:'#e8e2d0',bone:1,wep:'sword'},
+ brigante:{n:'Brigante',hp:50,dmg:7,sp:2.5,r:.36,dr:'hum',c:'#4a3a2a',hat:'#2a2a2a',wep:'axe'},
  ragno:{n:'Ragno gigante',hp:45,dmg:7,sp:2.9,r:.45,dr:'spider',c:'#2a2430'},
  ragnoR:{n:'Ragno regina',hp:130,dmg:9,sp:2.8,r:.7,dr:'spider',c:'#3a1a3a',sc:1.6,tame:'ragno',elite:1},
  orco:{n:'Orco della Rocca',hp:68,dmg:9,sp:2.4,r:.45,dr:'hum',c:'#5a4030',sk:'#5f7a3a',wep:'axe',sc:1.25},
@@ -524,12 +525,12 @@ const MT={
  spiritello:{n:'Spiritello della vigna',hp:52,dmg:9,sp:2.6,r:.35,dr:'wisp',col:'120,255,160'},
  rinnegato:{n:'Soldato rinnegato',hp:60,dmg:9,sp:2.4,r:.38,dr:'hum',c:'#3a3a3a',hat:'helm',wep:'spear',shield:1},
  conte:{n:'Il Conte Rinnegato',hp:360,dmg:12,sp:2.5,r:.5,dr:'hum',c:'#1a1a1a',hat:'helm',wep:'sword',shield:1,cape:'#5a0a0a',boss:1,sc:1.5,aoe:{r:2.4,t:1.3,cd:7,dmg:.28,at:'s',col:'255,60,60',n:'Fendente circolare'}},
- fantasma:{n:'Fantasma della torre',hp:56,dmg:10,sp:2.5,r:.36,dr:'hum',c:'#c8d8f0',sk:'#e8f0ff',ghost:1},
+ fantasma:{n:'Fantasma',hp:56,dmg:10,sp:2.5,r:.36,dr:'hum',c:'#c8d8f0',sk:'#e8f0ff',ghost:1},
  arpia:{n:'Arpia',hp:56,dmg:10,sp:3,r:.4,dr:'bird',c:'#6a4a6a',d:'#3a2a3a',hd:'#c8a8a0'},
  grifone:{n:'Grifone selvatico',hp:150,dmg:11,sp:3,r:.75,dr:'bird',c:'#c8a050',d:'#6a4a2a',hd:'#f0ecd8',sc:1.7,tame:'grifone',elite:1},
  galloNero:{n:'Gallo Nero gigante',hp:140,dmg:10,sp:2.8,r:.65,dr:'gallo',sc:1.5,tame:'gallo',elite:1},
  cavaliere:{n:'Cavaliere nero',hp:72,dmg:11,sp:2.5,r:.4,dr:'hum',c:'#1a1a1a',hat:'helm',wep:'sword',shield:1,cape:'#1a1a1a'},
- troll:{n:'Troll della Montagnola',hp:88,dmg:13,sp:2.3,r:.55,dr:'hum',c:'#5a6a5a',sk:'#7a8a6a',sc:1.5,wep:'axe'},
+ troll:{n:'Troll',hp:88,dmg:13,sp:2.3,r:.55,dr:'hum',c:'#5a6a5a',sk:'#7a8a6a',sc:1.5,wep:'axe'},
  dragonide:{n:'Dragonide',hp:66,dmg:10,sp:2.5,r:.4,dr:'hum',c:'#8a2a1a',sk:'#b0402a',wep:'spear',horn:1},
  asino:{n:'Asino dell’Amiata',hp:50,dmg:4,sp:2.4,r:.45,dr:'quad',c:'#8a8278',d:'#4a443e',ears:'long',mane:'#3a3530',eye:'#111',ll:1.15,sc:1.25,tame:'asino',neutral:1},
  struzzo:{n:'Struzzo',hp:60,dmg:7,sp:3.4,r:.45,dr:'ostrich',sc:1.2,tame:'struzzo',neutral:1},
@@ -573,7 +574,7 @@ spawnZone('dragonide',10,195,100,12,11,12);one('drago',201,109,13);
 spawnZone('asino',5,180,118,6,2,3);spawnZone('struzzo',6,94,166,6,4,5);spawnZone('daino',7,242,142,10,5,6);spawnZone('maremmano',4,172,268,10,6,7);spawnZone('capra',7,108,322,10,8,9);spawnZone('cervo',4,322,122,10,9,10);spawnZone('orso',3,138,344,8,12,13);
 spawnZone('lupo',8,40,90,18,2,3);spawnZone('cinghiale',8,300,300,20,6,7);spawnZone('brigante',8,330,150,18,7,8);spawnZone('ragno',8,60,320,18,8,9);
 for(const[d,t,b,l0,bl]of[[D1,'etrusco','lucumone',10,12],[D2,'golemino','cuore',12,13],[D3,'custode','gigante',14,15]]){const rs=d.rooms;for(let i=1;i<rs.length-1;i++)for(let k=0;k<3;k++)M.push(mkMob(t,rs[i].x+1.5+rnd()*(rs[i].w-3),rs[i].y+1.5+rnd()*(rs[i].h-3),l0+(rnd()<.4?1:0)));const L=rs[rs.length-1];M.push(mkMob(b,L.cx+.5,L.cy+.5,bl))}
-for(const f of FZ)if(f.q)spawnZ(f.mt,7,f.ax,f.ay,7,f.lv,Math.min(15,f.lv+1));
+for(const f of FZ)if(f.q){const qd=QD.find(q=>q.id==='fq'+f.i);spawnZ(f.mt,qd&&qd.o.item?9:8,f.ax,f.ay,12,f.lv,Math.min(15,f.lv+(f.lv>2?1:0)))}
 
 // ===================== OGGETTI =====================
 const WN={paladino:['Spada','Mazza','Spadone'],arciere:['Arco','Arco lungo','Balestra'],mago:['Bastone','Verga','Scettro'],negromante:['Falce','Bastone d’ossa','Teschio rituale']};
@@ -1089,7 +1090,7 @@ function despawnInst(){if(INST0>=0){M.length=INST0;INST0=-1;S.tgt=-1}}
 const ITH=[{mob:['scheletro','fantasma','etrusco'],boss:'signoreOssa'},{mob:['ragno','golemino','orco'],boss:'reRagno'},{mob:['goblin','brigante','mannaro','troll'],boss:'capoPredoni'}];
 function enterInst(fi,k){despawnInst();const f=FZ[fi],d=FTPL[k],th=ITH[k%3],lv=f.lv;d.n=(k%3===1?'Grotta di ':'Cripta di ')+f.n;INST0=M.length;const rs=d.rooms;
   for(let i=1;i<rs.length-1;i++)for(let j=0;j<3;j++){const t=th.mob[Math.floor(h2(fi*7+i,j)*th.mob.length)],m=mkMob(t,rs[i].x+1.5+Math.random()*(rs[i].w-3),rs[i].y+1.5+Math.random()*(rs[i].h-3),clamp(lv+(j===0?1:0),1,15));m.inst=1;M.push(m)}
-  const L=rs[rs.length-1],b=mkMob(th.boss,L.cx+.5,L.cy+.5,clamp(lv+2,1,15));b.inst=1;b.fz=fi;M.push(b)}
+  const L=rs[rs.length-1],b=mkMob(th.boss,L.cx+.5,L.cy+.5,clamp(lv+1,1,15));b.inst=1;b.fz=fi;M.push(b)}
 function aggro(m,vic){if(m.st==='reset')return;m.st='chase';m.vic=vic;for(const o of M)if(o!==m&&o.alive&&o.st==='idle'&&o.type===m.type&&dist(o.x,o.y,m.x,m.y)<3.2){o.st='chase';o.vic=null}}
 function kill(m,mode){if(!mode)tutEvent('kill');m.alive=0;m.hp=0;m.rt=m.t.boss?120:m.t.elite?90:40;m.dt=T;if(m.t.boss)sfx('roar');if(!mode)netFlush(m);if(mode===2){if(M[S.tgt]===m)S.tgt=-1;return}
   if(m.lv>S.lv-6)gainXp(Math.round((15+m.lv*14)*(m.t.boss?5:m.t.elite?2:1)));
@@ -1182,7 +1183,7 @@ function takeLoot(L,auto){if(LOOT.indexOf(L)<0)return;tutEvent('loot');if(L.gold
 const nearLoot=r=>{let b=null,bd=r;for(const L of LOOT){const d=dist(L.x,L.y,S.x,S.y);if(d<bd){bd=d;b=L}}return b};
 // ---- gioco in gruppo ----
 let room=null,netT=0,presT=0,lastPres='';const PEERS=new Map(),netDirty=new Set();
-function netFlush(m){if(!room||!PEERS.size)return;const i=M.indexOf(m);if(i>=0)room.emit('hit',{i,hp:Math.max(0,Math.round(m.hp))}).catch(()=>{});netDirty.delete(m)}
+function netFlush(m){if(!room||!PEERS.size)return;const i=M.indexOf(m);if(i>=0)if(!m.inst)room.emit('hit',{i,hp:Math.max(0,Math.round(m.hp)),t:m.type}).catch(()=>{});netDirty.delete(m)}
 function netTick(dt){if(!room)return;netT-=dt;presT-=dt;
   if(netT<=0){netT=.25;if(PEERS.size)for(const m of netDirty)netFlush(m);netDirty.clear()}
   if(presT<=0&&started){presT=.25;const L=S.look||{};const h={n:String(heroName()).slice(0,16),k:S.cls,x:Math.round(S.x*20)/20,y:Math.round(S.y*20)/20,f:S.face,mv:S.mv?1:0,lv:S.lv,hp:Math.round(S.hp),mh:maxHp(),mo:S.mounted&&S.mount?S.mount:0,mv2:curVar(),cp:COMP?[COMP.id,COMP.v|0,Math.round(COMP.x*10)/10,Math.round(COMP.y*10)/10,COMP.face,String(COMP.n).slice(0,16)]:0,dn:S.dead?1:0,sw:swing>0?1:0,lk:{s:L.skin|0,h:L.hair|0,b:L.beard?1:0,c:L.cape??-1,d:L.body??-1,t:String(L.hat||'def'),m:L.helm===0?0:1},g:Object.fromEntries(SLOTS.filter(k=>S.eq[k]).map(k=>[k,[S.eq[k].col,S.eq[k].v|0,S.eq[k].q|0]]))};const js=JSON.stringify(h);if(js!==lastPres){lastPres=js;room.presence({h}).catch(()=>{})}}
@@ -1190,7 +1191,7 @@ function netTick(dt){if(!room)return;netT-=dt;presT-=dt;
 function updPeers(){const n=PEERS.size;$('grp').textContent=n?`Gruppo: ${n+1} eroi`:''}
 (async()=>{try{room=window.claude&&window.claude.use?await window.claude.use('room'):null}catch(e){room=null}if(!room)return;
   room.onPeers(ch=>{for(const p of ch.peers){if(p.sameTab)continue;const h=p.presence&&p.presence.h;if(!h||typeof h!=='object'||!isFinite(+h.x)||!isFinite(+h.y)){PEERS.delete(p.peer);continue}let q=PEERS.get(p.peer);if(!q){q={x:+h.x,y:+h.y};PEERS.set(p.peer,q);if(started)toast('Si unisce al gruppo<small>'+esc(String(h.n||'Eroe').slice(0,16))+'</small>')}q.h=h;q.tx=clamp(+h.x,0,W);q.ty=clamp(+h.y,0,H)}for(const p of ch.left)PEERS.delete(p.peer);updPeers()},()=>{});
-  room.on('hit',msg=>{if(msg.sameTab)return;const d=msg.data||{},m=M[d.i|0];if(!m||!m.alive||typeof d.hp!=='number')return;if(d.hp<m.hp){m.hp=Math.max(0,d.hp);m.hitT=.15;if(m.hp<=0){const p=PEERS.get(msg.peer);kill(m,p&&dist(p.x,p.y,S.x,S.y)<30?1:2)}}},()=>{})})();
+  room.on('hit',msg=>{if(msg.sameTab)return;const d=msg.data||{},m=M[d.i|0];if(!m||!m.alive||m.inst||(d.t&&d.t!==m.type)||typeof d.hp!=='number')return;if(d.hp<m.hp){m.hp=Math.max(0,d.hp);m.hitT=.15;if(m.hp<=0){const p=PEERS.get(msg.peer);kill(m,p&&dist(p.x,p.y,S.x,S.y)<30?1:2)}}},()=>{})})();
 const PCLS={paladino:1,arciere:1,mago:1,negromante:1};
 function peerLook(h){const k=PCLS[h.k]?h.k:'paladino',l=h.lk||{};const o=lookOf(k,{skin:l.s,hair:l.h,beard:l.b,cape:l.c,body:l.d,hat:typeof l.t==='string'?l.t:'def'});const g={};if(h.g&&typeof h.g==='object')for(const sl of SLOTS){const v=h.g[sl];if(Array.isArray(v)&&/^#[0-9a-fA-F]{6}$/.test(String(v[0])))g[sl]={col:v[0],v:clamp(v[1]|0,0,2),q:clamp(v[2]|0,0,3)}}return applyGear(o,k,g,l.m!==0)}
 function openGroup(){const list=[...PEERS.values()].map((q,i)=>`<p><b>${esc(String(q.h.n||'Eroe').slice(0,16))}</b> · ${CL[q.h.k]?CL[q.h.k].n:''} liv. ${q.h.lv|0} <span class="rw">· ${esc(zoneAt(q.x,q.y)||'in viaggio')}</span></p>`).join('');
@@ -1277,9 +1278,10 @@ function drawHero(){const w=S.eq.arma;if(w&&w.en&&ENC[w.en]&&!S.dead){const[px,p
 // ===================== MAPPA =====================
 const PS=2,mapImg=document.createElement('canvas');mapImg.width=W*PS;mapImg.height=H*PS;
 function buildMap(){const g=mapImg.getContext('2d'),id=g.createImageData(W*PS,H*PS),P=[226,208,160];
- for(let y=0;y<H*PS;y++)for(let x=0;x<W*PS;x++){const tx=Math.floor(x/PS),i=(Math.floor(y/PS)*W+tx)*3,k=(y*W*PS+x)*4,n=(h2(x,y)-.5)*10,mix=tx>=OW?0:.38;for(let j=0;j<3;j++)id.data[k+j]=clamp(trgb[i+j]*(1-mix)+P[j]*mix+n,0,255);id.data[k+3]=255}
- g.putImageData(id,0,0);
- for(let y=0;y<H;y+=2)for(let x=(y%4?1:0);x<OW;x+=2)if(map[y*W+x]===WO){const k=PS/2,ox=x*PS+(h2(x,y)-.5)*PS,oy=y*PS;g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(ox+1.5*k,oy+2.8*k,2*k,.8*k,0,0,7);g.fill();g.fillStyle=h2(y,x)<.5?'#2a4a24':'#33582c';g.beginPath();g.moveTo(ox+1*k,oy-1.6*k);g.lineTo(ox+3*k,oy+2.6*k);g.lineTo(ox-1*k,oy+2.6*k);g.fill()}
+ {const tc=document.createElement('canvas');tc.width=W;tc.height=H;const tg=tc.getContext('2d'),td=tg.createImageData(W,H),D=td.data;for(let i=0;i<W*H;i++){const x=i%W,n=(h2(x,(i/W)|0)-.5)*10,mix=x>=OW?0:.38,k=i*4,c=i*3;D[k]=clamp(trgb[c]*(1-mix)+P[0]*mix+n,0,255);D[k+1]=clamp(trgb[c+1]*(1-mix)+P[1]*mix+n,0,255);D[k+2]=clamp(trgb[c+2]*(1-mix)+P[2]*mix+n,0,255);D[k+3]=255}
+  tg.putImageData(td,0,0);g.imageSmoothingEnabled=false;g.drawImage(tc,0,0,W*PS,H*PS)}
+ {const ts=[0,1].map(v=>{const c=document.createElement('canvas');c.width=c.height=8;const q=c.getContext('2d');q.fillStyle='rgba(0,0,0,.2)';q.beginPath();q.ellipse(4,6.6,3,1,0,0,7);q.fill();q.fillStyle=v?'#33582c':'#2a4a24';q.beginPath();q.moveTo(4,.6);q.lineTo(7,6.4);q.lineTo(1,6.4);q.fill();return c});
+  for(let y=0;y<H;y+=3)for(let x=(y%6?1:0);x<OW;x+=3)if(map[y*W+x]===WO)g.drawImage(ts[h2(y,x)<.5?0:1],x*PS+(h2(x,y)-.5)*PS-2,y*PS-3)}
  const sp=(p,w,c)=>{g.strokeStyle=c;g.lineWidth=w*PS;g.lineCap='round';g.lineJoin='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x*PS,y*PS):g.moveTo(x*PS,y*PS));g.stroke()};
  for(const[rv,kw]of RIV)sp(rv,kw>=1?2.4:1.1,'#3a78a8');for(const[k,w,,,c]of ROADS)sp(R[k],Math.max(.8,w*.55),c>=4?'#7a5a32':'#9a7a4a');
  for(let i=0;i<W*H;i++)if(map[i]===WL||map[i]===BW){g.fillStyle=map[i]===BW?'#8a3a24':'#5a4a38';g.fillRect((i%W)*PS,Math.floor(i/W)*PS,PS,PS)}
@@ -1352,7 +1354,7 @@ function hud(){tutTick();const mh=maxHp(),mm=maxMp();U_('php','width',pc(S.hp/mh
 let last=0,saveT=0,started=0,mmT=0,pickCls='paladino';
 let fq=0,fn=0;let errN=0,errT=0;function reportErr(e){errN++;const m=(e&&e.message||String(e)).slice(0,120),st=(e&&e.stack||'').split('\n').slice(1,3).join(' ').replace(/https?:[^ )]*\//g,'').slice(0,160);try{localStorage.setItem(KEY+'-err',JSON.stringify({m,st,t:Date.now()}))}catch(_){}if(performance.now()-errT>8000){errT=performance.now();try{toast('Errore nel gioco (continua)<small>'+esc(m)+'</small>')}catch(_){}}}
 addEventListener('error',e=>reportErr(e.error||e.message));
-let lastWall=performance.now(),lastUpd=performance.now(),wdN=0;const VER='v14';
+let lastWall=performance.now(),lastUpd=performance.now(),wdN=0;const VER='v15';
 setInterval(()=>{if(!started||document.hidden){lastWall=performance.now();return}if(performance.now()-lastWall>2500||(!modal&&performance.now()-lastUpd>3000)){try{localStorage.setItem(KEY+'-wd',JSON.stringify({t:Date.now(),raf:performance.now()-lastWall|0,upd:performance.now()-lastUpd|0,dead:!!S.dead,x:S.x,y:S.y}))}catch(e){}try{save();sessionStorage.setItem('cronache-resume',String(CUR));localStorage.setItem('cronache-gfx','safe')}catch(e){}location.reload()}},1000);
 document.addEventListener('visibilitychange',()=>{lastWall=performance.now()});
 cv.addEventListener('contextlost',()=>{try{save();sessionStorage.setItem('cronache-resume',String(CUR));localStorage.setItem('cronache-gfx','safe')}catch(e){}});cv.addEventListener('contextrestored',()=>location.reload());
