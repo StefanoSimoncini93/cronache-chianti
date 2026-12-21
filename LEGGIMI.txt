@@ -17,6 +17,9 @@ Modo 2 - Sul telefono, come un'app (consigliato), con GitHub Pages:
 
 Note:
   - I salvataggi restano nel browser di quel dispositivo.
-  - Il gioco con un amico (pulsante Gruppo) funziona solo dentro Claude.
+  - Gioco online con gli amici: pulsante Gruppo > scrivete lo stesso nome del mondo
+    > "Entra nel mondo". Serve internet. Il server e' il progetto Firebase
+    "Cronache del Chianti" sul tuo account Google (piano gratuito Spark).
+    Missioni, livelli e oggetti restano salvati su ogni telefono.
 
 Dati della mappa: © OpenStreetMap contributors, licenza ODbL (openstreetmap.org/copyright).
