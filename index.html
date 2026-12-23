@@ -2628,7 +2628,7 @@ function hud(){tutTick();const mh=maxHp(),mm=maxMp();U_('php','width',pc(S.hp/mh
 let last=0,saveT=0,started=0,mmT=0,pickCls='guerriero';
 let fq=0,fn=0;let errN=0,errT=0;function reportErr(e){errN++;const m=(e&&e.message||String(e)).slice(0,120),st=(e&&e.stack||'').split('\n').slice(1,3).join(' ').replace(/https?:[^ )]*\//g,'').slice(0,160);try{localStorage.setItem(KEY+'-err',JSON.stringify({m,st,t:Date.now()}))}catch(_){}if(performance.now()-errT>8000){errT=performance.now();try{toast('Errore nel gioco (continua)<small>'+esc(m)+'</small>')}catch(_){}}}
 addEventListener('error',e=>reportErr(e.error||e.message));
-let lastWall=performance.now(),lastUpd=performance.now(),wdN=0;const VER='v19.0';
+let lastWall=performance.now(),lastUpd=performance.now(),wdN=0;const VER='v19.6';
 setInterval(()=>{if(!started||document.hidden){lastWall=performance.now();return}if(performance.now()-lastWall>2500||(!modal&&performance.now()-lastUpd>3000)){try{localStorage.setItem(KEY+'-wd',JSON.stringify({t:Date.now(),raf:performance.now()-lastWall|0,upd:performance.now()-lastUpd|0,dead:!!S.dead,x:S.x,y:S.y}))}catch(e){}try{save();sessionStorage.setItem('cronache-resume',String(CUR));localStorage.setItem('cronache-gfx','safe')}catch(e){}location.reload()}},1000);
 document.addEventListener('visibilitychange',()=>{lastWall=performance.now()});
 cv.addEventListener('contextlost',()=>{try{save();sessionStorage.setItem('cronache-resume',String(CUR));localStorage.setItem('cronache-gfx','safe')}catch(e){}});cv.addEventListener('contextrestored',()=>location.reload());
